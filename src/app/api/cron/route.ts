@@ -44,8 +44,9 @@ const fetchCatalogData = async () => {
           break;
         }
       } else if (response.status === 429) {
-        console.log(`Too many requests. Retrying in ${retryDelaySeconds} seconds...`);
-        await delay(retryDelaySeconds * 1000);
+        console.log(`${response.statusText} - Exiting early.`);
+        // await delay(retryDelaySeconds * 1000);
+        break;
       } else {
         console.error(`Error: ${response.status} - ${response.statusText}`);
         break;
