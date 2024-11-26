@@ -59,6 +59,8 @@ const fetchCatalogData = async () => {
 
   return assets;
 };
+
+export const maxDuration = 60;
  
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get('authorization');
