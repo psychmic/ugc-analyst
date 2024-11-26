@@ -19,14 +19,14 @@ type Asset =
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const fetchCatalogData = async () => {
-  const retryDelaySeconds = 20;
+  const retryDelaySeconds = 5;
   let assets: Asset[] = [];
   let nextPageCursor: string | null = null;
 
   while (true) {
     const catalogAPI: string = nextPageCursor
-      ? `https://catalog.roblox.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30&cursor=${nextPageCursor}`
-      : `https://catalog.roblox.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30`;
+      ? `https://catalog.roproxy.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30&cursor=${nextPageCursor}`
+      : `https://catalog.roproxy.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30`;
 
     try {
       const response = await fetch(catalogAPI);
@@ -44,15 +44,15 @@ const fetchCatalogData = async () => {
           break;
         }
       } else if (response.status === 429) {
-        console.log(`${response.statusText} - Exiting early.`);
-        // await delay(retryDelaySeconds * 1000);
+        console.log(`${response.statusText} - Retrying in ${retryDelaySeconds}s`);
+        await delay(retryDelaySeconds * 1000);
         break;
       } else {
         console.error(`Error: ${response.status} - ${response.statusText}`);
         break;
       }
     } catch (error) {
-      console.error(`Fetch failed: ${error}. Retrying...`);
+      console.error(`Fetch failed: ${error}. Retrying in ${retryDelaySeconds}s`);
       await delay(retryDelaySeconds * 1000);
     }
   }
