@@ -2,8 +2,9 @@ import LocalTime from "@/components/LocalTime";
 import { getRankings } from "@/lib/data";
 
 const HomePage = async () => {
-  const ranking = await getRankings();
-  const assets = ranking[0].assets.filter(asset => asset.assetType !== 19);
+  const rankingsList = await getRankings();
+  const ranking = rankingsList[rankingsList.length-1];
+  const assets = ranking.assets.filter(asset => asset.assetType !== 19);
 
   const assetCountMap = assets.reduce<Record<string, number>>((map, asset) => {
     map[asset.name] = (map[asset.name] || 0) + 1;
@@ -12,7 +13,7 @@ const HomePage = async () => {
 
   return (
     <div>
-      <h1>Displaying <LocalTime date={ranking[0].date} /> rankings</h1>
+      <h1>Displaying <LocalTime date={ranking.updatedAt} /> rankings</h1>
       {Object.entries(assetCountMap)
         .filter(([key, value]) => value >= 5 && key.length > 2)
         .sort(([, valueA], [, valueB]) => valueB - valueA)
@@ -21,7 +22,7 @@ const HomePage = async () => {
       <div className='flex flex-col gap-4'>
         {assets.map(asset =>
           <div key={asset.id}>
-            <p>{asset.name}</p>
+            <p>#{asset.rank} - {asset.name}</p>
           </div>
         )}
       </div>

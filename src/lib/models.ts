@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-interface IRanking {
+interface RankingType {
   date: Date,
   assets: [
     {
@@ -15,7 +15,9 @@ interface IRanking {
       creatorType: string,
       creatorHasVerifiedBadge: boolean,
     }
-  ]
+  ],
+  createdAt: Date,
+  updatedAt: Date,
 }
 
 const assetSchema = new mongoose.Schema({
@@ -60,7 +62,7 @@ const assetSchema = new mongoose.Schema({
   },
 });
 
-const rankingSchema = new mongoose.Schema<IRanking>({
+const rankingSchema = new mongoose.Schema<RankingType>({
   date: {
     type: Date,
     required: true,
@@ -70,4 +72,4 @@ const rankingSchema = new mongoose.Schema<IRanking>({
   assets: [assetSchema],
 }, { timestamps: true });
 
-export const Ranking = mongoose.models.Ranking || mongoose.model<IRanking>("Ranking", rankingSchema);
+export const Ranking = mongoose.models.Ranking || mongoose.model<RankingType>("Ranking", rankingSchema);
