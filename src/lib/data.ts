@@ -1,5 +1,6 @@
 import { Ranking } from "./models";
 import { connectToDb } from "./utils";
+import { connection } from "next/server";
 
 interface RankingType {
   date: Date,
@@ -24,6 +25,7 @@ interface RankingType {
 export const getRankings = async () => {
   try {
     connectToDb();
+    await connection();
     const rankings = await Ranking.find();
     return rankings as RankingType[];
   } catch (error) {
@@ -34,8 +36,9 @@ export const getRankings = async () => {
 
 export const getRanking = async (date: Date) => {
   try {
-    date.setUTCHours(0, 0, 0, 0);
     connectToDb();
+    await connection();
+    date.setUTCHours(0, 0, 0, 0);
     const ranking = await Ranking.findOne({ date });
     return ranking as RankingType;
   } catch (error) {
