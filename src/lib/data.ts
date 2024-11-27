@@ -23,6 +23,7 @@ interface RankingType {
 }
 
 export const getRankings = async () => {
+  'use server'
   try {
     connectToDb();
     await connection();
@@ -35,6 +36,7 @@ export const getRankings = async () => {
 }
 
 export const getRanking = async (date: Date) => {
+  'use server'
   try {
     connectToDb();
     await connection();

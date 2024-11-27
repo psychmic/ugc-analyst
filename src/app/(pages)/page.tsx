@@ -1,6 +1,8 @@
 import LocalTime from "@/components/LocalTime";
 import { getRankings } from "@/lib/data";
 
+export const dynamic = 'force-dynamic';
+
 const HomePage = async () => {
   const rankingsList = await getRankings();
   const ranking = rankingsList[rankingsList.length-1];
