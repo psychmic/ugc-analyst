@@ -28,8 +28,8 @@ const fetchCatalogData = async () => {
       ? `https://catalog.roproxy.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30&cursor=${nextPageCursor}`
       : `https://catalog.roproxy.com/v1/search/items/details?Category=11&Subcategory=19&MinPrice=1&SortAggregation=3&SortType=2&Limit=30`;
 
-    try {
-      const response = await fetch(catalogAPI);
+    try { 
+      const response = await fetch(catalogAPI, { cache: 'no-store' });
 
       if (response.status === 200) {
         const json = await response.json();
