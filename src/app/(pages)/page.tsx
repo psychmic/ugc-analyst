@@ -1,32 +1,27 @@
 import LocalTime from "@/components/LocalTime";
 import { getRankings } from "@/lib/data";
+import AssetCard from '@/components/AssetCard';
 
 export const dynamic = 'force-dynamic';
 
 const HomePage = async () => {
   const rankingsList = await getRankings();
+
   const ranking = rankingsList[rankingsList.length-1];
   const assets = ranking.assets.filter(asset => asset.assetType !== 19);
 
-  const assetCountMap = assets.reduce<Record<string, number>>((map, asset) => {
-    map[asset.name] = (map[asset.name] || 0) + 1;
-    return map;
-  }, {});
+  const prevAssets = rankingsList[rankingsList.length-2].assets;
+  const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
 
   return (
     <div>
       <h1>Displaying <LocalTime date={ranking.updatedAt} /> rankings</h1>
-      {Object.entries(assetCountMap)
-        .filter(([key, value]) => value >= 5 && key.length > 2)
-        .sort(([, valueA], [, valueB]) => valueB - valueA)
-      }
       <hr/>
-      <div className='flex flex-col gap-4'>
-        {assets.map(asset =>
-          <div key={asset.id}>
-            <p>#{asset.rank} - {asset.name}</p>
-          </div>
-        )}
+      <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
+        {assets.map(asset => {
+          const prevAsset = prevAssetsMap.get(asset.id);
+          return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>
+        })}
       </div>
     </div>
   );
