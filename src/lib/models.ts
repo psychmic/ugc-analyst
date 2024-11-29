@@ -60,7 +60,7 @@ const assetSchema = new mongoose.Schema({
     type: Boolean,
     required: true,
   },
-});
+}, { _id: false });
 
 const rankingSchema = new mongoose.Schema<RankingType>({
   date: {
