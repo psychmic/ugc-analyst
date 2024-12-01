@@ -8,7 +8,7 @@ const HomePage = async () => {
   const rankingsList = await getRankings();
 
   const ranking = rankingsList[rankingsList.length-1];
-  const currentAssets = ranking.assets.filter(asset => asset.assetType !== 19);
+  const currentAssets = ranking.assets;
 
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
