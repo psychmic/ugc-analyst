@@ -1,7 +1,7 @@
 'use client';
 
 const LocalTime = ({ date }: { date: Date }) => {
-  return <>{date.toLocaleString()}</>
+  return <>{new Date(date).toLocaleString()}</>
 }
 
 export default LocalTime;
