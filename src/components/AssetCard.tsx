@@ -12,6 +12,40 @@ type Asset =
   creatorHasVerifiedBadge: boolean,
 }
 
+enum AssetType {
+  TShirt = 2,
+  Hat = 8,
+  Shirt = 11,
+  Pants = 12,
+  Head = 17,
+  Face = 18,
+  Gear = 19,
+  Arms = 25,
+  Legs = 26,
+  Torso = 27,
+  RightArm = 28,
+  LeftArm = 29,
+  LeftLeg = 30,
+  RightLeg = 31,
+  HairAccessory = 41,
+  FaceAccessory = 42,
+  NeckAccessory = 43,
+  ShoulderAccessory = 44,
+  FrontAccessory = 45,
+  BackAccessory = 46,
+  WaistAccessory = 47,
+  ClimbAnimation = 48,
+  DeathAnimation = 49,
+  FallAnimation = 50,
+  IdleAnimation = 51,
+  JumpAnimation = 52,
+  RunAnimation = 53,
+  SwimAnimation = 54,
+  WalkAnimation = 55,
+  PoseAnimation = 56,
+  EmoteAnimation = 61,
+}
+
 const AssetCard = ({ asset, prevAsset }: { asset: Asset, prevAsset: Asset | undefined }) => {
 
   const difference = prevAsset 
@@ -24,9 +58,15 @@ const AssetCard = ({ asset, prevAsset }: { asset: Asset, prevAsset: Asset | unde
       : <span className="text-gray-500">─</span>
     ) : <span className="text-yellow-500 font-bold">(NEW) ▲{difference}+</span>;
   return (
-    <div className="flex flex-row justify-between items-center bg-stone-800 p-4 rounded-xl">
-      <div>#{asset.rank} - <a target="_blank" href={`https://www.roblox.com/catalog/${asset.id}`} className="text-blue-500 hover:text-blue-700">{asset.name}</a></div>
-      <div>{movement}</div>
+    <div className="bg-stone-800 p-4 rounded-xl">
+      <div className="flex justify-between items-center">
+        <div>
+          <div>#{asset.rank} - <a target="_blank" href={`https://www.roblox.com/catalog/${asset.id}`} className="text-blue-500 hover:text-blue-700">{asset.name}</a></div>
+          <div className="text-red-600 font-bold">♥{asset.favoriteCount}</div>
+          <div className="text-stone-400">{AssetType[asset.assetType] as keyof typeof AssetType}</div>
+        </div>
+        <div className="text-2xl">{movement}</div>
+      </div>
     </div>
   );
 }
