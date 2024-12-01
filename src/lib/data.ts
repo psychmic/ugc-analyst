@@ -27,7 +27,8 @@ export const getRankings = async () => {
   try {
     connectToDb();
     await connection();
-    const rankings = await Ranking.find();
+    let rankings = await Ranking.find();
+    rankings = JSON.parse(JSON.stringify(rankings));
     return rankings as RankingType[];
   } catch (error) {
     console.log(error);
@@ -41,7 +42,8 @@ export const getRanking = async (date: Date) => {
     connectToDb();
     await connection();
     date.setUTCHours(0, 0, 0, 0);
-    const ranking = await Ranking.findOne({ date });
+    let ranking = await Ranking.findOne({ date });
+    ranking = JSON.parse(JSON.stringify(ranking));
     return ranking as RankingType;
   } catch (error) {
     console.log(error);
