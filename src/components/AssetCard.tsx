@@ -15,7 +15,7 @@ type Asset =
 const AssetCard = ({ asset, prevAsset }: { asset: Asset, prevAsset: Asset | undefined }) => {
 
   const difference = prevAsset 
-    ? Math.abs(prevAsset.rank - asset.rank) : 1000 - asset.rank;
+    ? Math.abs(prevAsset.rank - asset.rank) : 1001 - asset.rank;
   const movement = prevAsset ? (
     asset.rank < prevAsset.rank 
       ? (difference >= 50 ? <span className="text-green-300">(UP 50+) ▲{difference}</span> : <span className="text-green-500">▲{difference}</span>) 
