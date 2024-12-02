@@ -1,3 +1,10 @@
+type RankingType = 
+{
+  date: Date,
+  assets: AssetType[]
+  createdAt: Date,
+  updatedAt: Date,
+}
 
 type AssetType =
 {
@@ -47,12 +54,6 @@ enum AssetTypeEnum {
   EmoteAnimation = 61,
 }
 
-type RankingType = 
-{
-  date: Date,
-  assets: AssetType[]
-  createdAt: Date,
-  updatedAt: Date,
-}
 
-export { AssetType, AssetTypeEnum, RankingType }
+export type { RankingType, AssetType }
+export { AssetTypeEnum }
