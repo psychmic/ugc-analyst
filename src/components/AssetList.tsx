@@ -2,22 +2,9 @@
 
 import { useState } from "react";
 import AssetCard from "./AssetCard";
+import { AssetType } from "@/lib/const";
 
-type Asset =
-{
-  rank: number,
-  id: number,
-  assetType: number,
-  name: string,
-  description: string,
-  price: number,
-  favoriteCount: number,
-  creatorTargetId: number,
-  creatorType: string,
-  creatorHasVerifiedBadge: boolean,
-}
-
-const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: Asset[], prevAssetsMap: Map<number, Asset>}) => {
+const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[], prevAssetsMap: Map<number, AssetType>}) => {
   const [nameFilter, setNameFilter] = useState('');
   const [includeGear, setIncludeGear] = useState(false);
 

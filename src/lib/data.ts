@@ -1,26 +1,7 @@
+import { RankingType } from "./const";
 import { Ranking } from "./models";
 import { connectToDb } from "./utils";
 import { connection } from "next/server";
-
-interface RankingType {
-  date: Date,
-  assets: [
-    {
-      rank: number,
-      id: number,
-      assetType: number,
-      name: string,
-      description: string,
-      price: number,
-      favoriteCount: number,
-      creatorTargetId: number,
-      creatorType: string,
-      creatorHasVerifiedBadge: boolean,
-    }
-  ],
-  createdAt: Date,
-  updatedAt: Date,
-}
 
 export const getRankings = async () => {
   'use server'
