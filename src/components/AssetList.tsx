@@ -21,6 +21,8 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
     <div>
       <div className='flex gap-4 p-4 mx-auto max-w-screen-md'>
         <input 
+          id="search"
+          name="search"
           type="text"
           value={nameFilter}
           onChange={handleNameFilterChange}
@@ -30,6 +32,7 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
         <div>
           <label htmlFor="includeGear">Include gear?</label>
           <input 
+            id="includeGear"
             name="includeGear"
             type="checkbox"
             checked={includeGear}
