@@ -36,7 +36,7 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
 
   return (
     <div>
-      <div className='flex flex-wrap gap-4 p-4 mx-auto max-w-screen-md'>
+      <div className='flex flex-wrap items-center gap-4 p-4 mx-auto max-w-screen-md'>
         <input 
           id="search"
           name="search"
@@ -44,9 +44,16 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
           value={nameFilter}
           onChange={handleNameFilterChange}
           placeholder="Search..."
-          className="text-black"
+          className="bg-stone-800 p-1 pl-2 rounded-xl"
         />
         <div>
+          <label htmlFor="sort">Sorting by </label>
+          <select value={sortValue} onChange={handleSortValueChange} id="sort" className="bg-stone-800 p-1 rounded-xl cursor-pointer">
+            <option value="rank">rank</option>
+            <option value="trending">trending</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-1">
           <label htmlFor="includeGear">Include gear?</label>
           <input 
             id="includeGear"
@@ -54,18 +61,12 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
             type="checkbox"
             checked={includeGear}
             onChange={() => setIncludeGear(!includeGear)}
+            className="cursor-pointer w-5 h-5"
           />
         </div>
-        <div>
-          <label htmlFor="sort">Sorting by {sortValue}</label>
-          <select value={sortValue} onChange={handleSortValueChange} id="sort">
-            <option value="rank">sort by rank</option>
-            <option value="trending">sort by trending</option>
-          </select>
-        </div>
-        <p>Displaying {sortedAssets.length} Assets</p>
       </div>
       <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
+        <p>Displaying {sortedAssets.length} Assets</p>
         {sortedAssets.map(asset => {
           const prevAsset = prevAssetsMap.get(asset.id);
           return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>
