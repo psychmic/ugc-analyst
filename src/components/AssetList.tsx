@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { RankingType } from "@/lib/const";
 import LocalTime from "./LocalTime";
 import AssetCard from "./AssetCard";
@@ -18,37 +18,37 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
 
-  const termChartData = rankingsList.map(ranking => ({
+  const termChartData = useMemo(() => rankingsList.map(ranking => ({
     date: new Date(ranking.createdAt).toISOString().split('T')[0],
     count: ranking.assets.filter(asset =>
       asset.name.toLowerCase().includes(nameFilter.toLowerCase())
     ).length,
-  }));
+  })), [rankingsList, nameFilter]);
 
   const handleNameFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNameFilter(e.target.value);
   };
 
-  const filteredAssets = currentAssets.filter(asset => 
-    asset.name.toLowerCase().includes(nameFilter.toLowerCase()) &&
-    (includeGear || asset.assetType !== 19)
-  );
-
   const handleSortValueChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSortValue(e.target.value);
   }
 
-  const sortedAssets = filteredAssets.sort((a, b) => {
-    const prevA = prevAssetsMap.get(a.id);
-    const prevB = prevAssetsMap.get(b.id);
-    const diffA = prevA 
-    ? prevA.rank - a.rank : 1001 - a.rank;
-    const diffB = prevB 
-    ? prevB.rank - b.rank : 1001 - b.rank;
-
-    if (sortValue === "trending") return diffB - diffA;
-    return 0;
-  });
+  const filteredAndSortedAssets = currentAssets
+    .filter(asset => 
+      asset.name.toLowerCase().includes(nameFilter.toLowerCase()) &&
+      (includeGear || asset.assetType !== 19)
+    )
+    .sort((a, b) => {
+      const prevA = prevAssetsMap.get(a.id);
+      const prevB = prevAssetsMap.get(b.id);
+      const diffA = prevA 
+      ? prevA.rank - a.rank : 1001 - a.rank;
+      const diffB = prevB 
+      ? prevB.rank - b.rank : 1001 - b.rank;
+  
+      if (sortValue === "trending") return diffB - diffA;
+      return 0;
+    });
 
   return (
     <div>
@@ -84,9 +84,9 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
         </div>
       </div>
       <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
-        <p>Displaying {sortedAssets.length} Assets</p>
+        <p>Displaying {filteredAndSortedAssets.length} Assets</p>
         <TermChart data={nameFilter ? termChartData : []}/>
-        {sortedAssets.map(asset => {
+        {filteredAndSortedAssets.map(asset => {
           const prevAsset = prevAssetsMap.get(asset.id);
           return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>
         })}
