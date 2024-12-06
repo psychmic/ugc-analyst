@@ -40,7 +40,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     });
 
   return (
-    <div className='flex flex-col gap-4 p-4'>
+    <div className='flex flex-col gap-4 p-2'>
       <input 
         id="search"
         name="search"
@@ -48,7 +48,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
         value={nameFilter}
         onChange={(e) => setNameFilter(e.target.value)}
         placeholder="Search..."
-        className="bg-stone-800 p-2 px-4 rounded-xl w-full"
+        className="bg-stone-800 p-2 px-2 rounded-xl w-full"
       />
 
       <TermChart data={nameFilter ? termChartData : []}/>

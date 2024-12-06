@@ -9,6 +9,7 @@ const HomePage = async () => {
   return (
     <main>
       <div className="mx-auto max-w-screen-md">
+        <h1 className="text-center text-6xl my-8">UGC Analyst</h1>
         <AssetList rankingsList={rankingsList} />
       </div>
     </main>

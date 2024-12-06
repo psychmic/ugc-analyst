@@ -8,7 +8,6 @@ const TermChart = ({ data }: { data: { date: string; count: number }[] }) => {
     labels: data.map(item => item.date),
     datasets: [
       {
-        label: 'Number of items matching search',
         data: data.map(item => item.count),
         borderColor: 'rgba(75, 192, 192, 1)',
         backgroundColor: 'rgba(75, 192, 192, 0.2)',
@@ -17,7 +16,25 @@ const TermChart = ({ data }: { data: { date: string; count: number }[] }) => {
     ],
   };
 
-  return <Line data={chartData} />
+  const options = {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: false,
+      },
+    },
+    scales: {
+      x: {
+        display: true,
+      },
+      y: {
+        display: true,
+        min: 0,
+      },
+    },
+  };
+
+  return <Line data={chartData} options={options}/>
 }
 
 export default TermChart
