@@ -85,7 +85,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
       </div>
       <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
         <p>Displaying {sortedAssets.length} Assets</p>
-        <TermChart data={termChartData}/>
+        <TermChart data={nameFilter ? termChartData : []}/>
         {sortedAssets.map(asset => {
           const prevAsset = prevAssetsMap.get(asset.id);
           return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>
