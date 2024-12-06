@@ -2,36 +2,25 @@
 
 import { useState, useMemo } from "react";
 import { RankingType } from "@/lib/const";
-import LocalTime from "./LocalTime";
-import AssetCard from "./AssetCard";
-
 import TermChart from "./TermChart";
+import AssetCard from "./AssetCard";
 
 const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const [nameFilter, setNameFilter] = useState('');
-  const [includeGear, setIncludeGear] = useState(false);
   const [sortValue, setSortValue] = useState("rank");
+  const [includeGear, setIncludeGear] = useState(false);
 
   const ranking = rankingsList[rankingsList.length-1];
   const currentAssets = ranking.assets;
-
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
 
   const termChartData = useMemo(() => rankingsList.map(ranking => ({
-    date: new Date(ranking.createdAt).toISOString().split('T')[0],
+    date: new Date(ranking.createdAt).toLocaleDateString(),
     count: ranking.assets.filter(asset =>
       asset.name.toLowerCase().includes(nameFilter.toLowerCase())
     ).length,
   })), [rankingsList, nameFilter]);
-
-  const handleNameFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNameFilter(e.target.value);
-  };
-
-  const handleSortValueChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSortValue(e.target.value);
-  }
 
   const filteredAndSortedAssets = currentAssets
     .filter(asset => 
@@ -51,26 +40,37 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     });
 
   return (
-    <div>
-      <h1>Displaying <LocalTime date={ranking.updatedAt} /> rankings</h1>
+    <div className='flex flex-col gap-4 p-4'>
+      <input 
+        id="search"
+        name="search"
+        type="text"
+        value={nameFilter}
+        onChange={(e) => setNameFilter(e.target.value)}
+        placeholder="Search..."
+        className="bg-stone-800 p-2 px-4 rounded-xl w-full"
+      />
+
+      <TermChart data={nameFilter ? termChartData : []}/>
       <hr/>
-      <div className='flex flex-wrap items-center gap-4 p-4 mx-auto max-w-screen-md'>
-        <input 
-          id="search"
-          name="search"
-          type="text"
-          value={nameFilter}
-          onChange={handleNameFilterChange}
-          placeholder="Search..."
-          className="bg-stone-800 p-1 pl-2 rounded-xl"
-        />
-        <div>
+
+      <div className='flex flex-wrap items-center gap-4'>
+        <p className="bg-stone-800 p-2 rounded-xl cursor-not-allowed">{new Date(ranking.createdAt).toLocaleDateString()}</p>
+
+        <div className="flex items-center gap-1">
           <label htmlFor="sort">Sorting by </label>
-          <select value={sortValue} onChange={handleSortValueChange} id="sort" className="bg-stone-800 p-1 rounded-xl cursor-pointer">
+          <select 
+            id="sort"
+            name="sort"
+            value={sortValue} 
+            onChange={(e) => setSortValue(e.target.value)} 
+            className="bg-stone-800 p-2 rounded-xl cursor-pointer"
+          >
             <option value="rank">rank</option>
             <option value="trending">trending</option>
           </select>
         </div>
+
         <div className="flex items-center gap-1">
           <label htmlFor="includeGear">Include gear?</label>
           <input 
@@ -82,10 +82,11 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
             className="cursor-pointer w-5 h-5"
           />
         </div>
+
+        <p>{filteredAndSortedAssets.length} assets</p>
       </div>
-      <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
-        <p>Displaying {filteredAndSortedAssets.length} Assets</p>
-        <TermChart data={nameFilter ? termChartData : []}/>
+
+      <div className="flex flex-col gap-4">
         {filteredAndSortedAssets.map(asset => {
           const prevAsset = prevAssetsMap.get(asset.id);
           return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>

@@ -7,9 +7,11 @@ const HomePage = async () => {
   const rankingsList = await getRankings();
 
   return (
-    <div>
-      <AssetList rankingsList={rankingsList} />
-    </div>
+    <main>
+      <div className="mx-auto max-w-screen-md">
+        <AssetList rankingsList={rankingsList} />
+      </div>
+    </main>
   );
 }
 
