@@ -1,13 +1,20 @@
 'use client'
 
 import { useState } from "react";
+import { RankingType } from "@/lib/const";
+import LocalTime from "./LocalTime";
 import AssetCard from "./AssetCard";
-import { AssetType } from "@/lib/const";
 
-const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[], prevAssetsMap: Map<number, AssetType>}) => {
+const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const [nameFilter, setNameFilter] = useState('');
   const [includeGear, setIncludeGear] = useState(false);
   const [sortValue, setSortValue] = useState("rank");
+
+  const ranking = rankingsList[rankingsList.length-1];
+  const currentAssets = ranking.assets;
+
+  const prevAssets = rankingsList[rankingsList.length-2].assets;
+  const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
 
   const handleNameFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNameFilter(e.target.value);
@@ -36,6 +43,8 @@ const AssetList = ({ currentAssets, prevAssetsMap }: { currentAssets: AssetType[
 
   return (
     <div>
+      <h1>Displaying <LocalTime date={ranking.updatedAt} /> rankings</h1>
+      <hr/>
       <div className='flex flex-wrap items-center gap-4 p-4 mx-auto max-w-screen-md'>
         <input 
           id="search"
