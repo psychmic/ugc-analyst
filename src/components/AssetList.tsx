@@ -5,6 +5,8 @@ import { RankingType } from "@/lib/const";
 import LocalTime from "./LocalTime";
 import AssetCard from "./AssetCard";
 
+import TermChart from "./TermChart";
+
 const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const [nameFilter, setNameFilter] = useState('');
   const [includeGear, setIncludeGear] = useState(false);
@@ -15,6 +17,13 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
 
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
+
+  const termChartData = rankingsList.map(ranking => ({
+    date: new Date(ranking.createdAt).toISOString().split('T')[0],
+    count: ranking.assets.filter(asset =>
+      asset.name.toLowerCase().includes(nameFilter.toLowerCase())
+    ).length,
+  }));
 
   const handleNameFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNameFilter(e.target.value);
@@ -76,6 +85,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
       </div>
       <div className='flex flex-col gap-4 p-4 mx-auto max-w-screen-md'>
         <p>Displaying {sortedAssets.length} Assets</p>
+        <TermChart data={termChartData}/>
         {sortedAssets.map(asset => {
           const prevAsset = prevAssetsMap.get(asset.id);
           return <AssetCard key={asset.id} asset={asset} prevAsset={prevAsset}/>
