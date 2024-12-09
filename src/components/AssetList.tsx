@@ -15,17 +15,34 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
 
-  const termChartData = useMemo(() => rankingsList.map(ranking => ({
-    date: new Date(ranking.createdAt).toLocaleDateString(),
-    count: ranking.assets.filter(asset =>
-      asset.name.toLowerCase().includes(nameFilter.toLowerCase())
-    ).length,
-  })), [rankingsList, nameFilter]);
+  const searchTerms = useMemo(() => 
+    nameFilter.split(',').map(term => term.trim().toLowerCase()).filter(Boolean),
+    [nameFilter]
+  );
+
+  const termChartData = useMemo(() => {
+    const labels = rankingsList.map(ranking => new Date(ranking.createdAt).toLocaleDateString());
+
+    const datasets = searchTerms.map((term, index) => ({
+      label: term,
+      data: rankingsList.map(ranking => 
+        ranking.assets.filter(asset => 
+          asset.name.toLowerCase().includes(term)
+        ).length
+      ),
+      borderColor: `hsla(${(index * 60) % 360}, 70%, 50%, 0.9)`,
+      backgroundColor: `hsla(${(index * 60) % 360}, 70%, 50%, 0.9)`,
+    }));
+
+    return { labels, datasets };
+  }, [rankingsList, searchTerms]);
 
   const filteredAndSortedAssets = currentAssets
     .filter(asset => 
-      asset.name.toLowerCase().includes(nameFilter.toLowerCase()) &&
-      (includeGear || asset.assetType !== 19)
+      searchTerms.length > 0 ? 
+        searchTerms.some(term => asset.name.toLowerCase().includes(term)) && (includeGear || asset.assetType !== 19) 
+      :
+        asset.name.toLowerCase().includes(nameFilter.trim().toLowerCase()) &&(includeGear || asset.assetType !== 19)
     )
     .sort((a, b) => {
       const prevA = prevAssetsMap.get(a.id);
@@ -51,7 +68,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
         className="bg-stone-800 p-2 px-2 rounded-xl w-full"
       />
 
-      <TermChart data={nameFilter ? termChartData : []}/>
+      <TermChart data={termChartData}/>
       <hr/>
 
       <div className='flex flex-wrap items-center gap-4'>
