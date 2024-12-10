@@ -56,6 +56,31 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
       return 0;
     });
 
+  const topTrendingTerms = useMemo(() => {
+    return Object.entries(
+      currentAssets
+        .filter(asset => {
+          const prevAsset = prevAssetsMap.get(asset.id);
+          const diff = prevAsset ? prevAsset.rank - asset.rank : 1001 - asset.rank;
+          return diff > 0;
+        })
+        .reduce<Record<string, number>>((wordCountMap, asset) => {
+          asset.name
+            .toLowerCase()
+            .split(' ')
+            .forEach(word => {
+              if (word && isNaN(Number(word)) && word.length > 1) {
+                wordCountMap[word] = (wordCountMap[word] || 0) + 1;
+              }
+            });
+          return wordCountMap;
+        }, {})
+    )
+      .map(([word, count]) => ({ word, count }))
+      .sort((a, b) => b.count - a.count)
+      .map(obj => obj.word)
+  }, [currentAssets, prevAssetsMap]);
+
   return (
     <div className='flex flex-col gap-4 p-2'>
       <input 
@@ -64,7 +89,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
         type="text"
         value={nameFilter}
         onChange={(e) => setNameFilter(e.target.value)}
-        placeholder="Search..."
+        placeholder={`${topTrendingTerms.slice(0, 10).join(', ')}`}
         className="bg-stone-800 p-2 px-2 rounded-xl w-full"
       />
 
