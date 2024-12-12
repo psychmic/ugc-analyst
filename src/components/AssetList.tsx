@@ -88,15 +88,21 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   return (
     <div className='flex flex-col gap-4 p-2'>
       <div className="flex flex-col gap-2">
-        <input 
-          id="search"
-          name="search"
-          type="text"
-          value={nameFilter}
-          onChange={(e) => setNameFilter(e.target.value)}
-          placeholder="Search"
-          className="bg-stone-800 p-2 px-2 rounded-xl w-full"
-        />
+        <div className="flex gap-2">
+          <input 
+            id="search"
+            name="search"
+            type="text"
+            value={nameFilter}
+            onChange={(e) => setNameFilter(e.target.value)}
+            placeholder="Search"
+            className="bg-stone-800 p-2 px-2 rounded-xl w-full"
+          />
+          <button 
+            className="bg-stone-800 p-2 rounded-xl w-fit"
+            onClick={() => setNameFilter('')}
+          >clear</button>
+        </div>
         <div className="flex gap-2 items-center">
           <p>Search for trending:</p>
           <button 
@@ -107,10 +113,6 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
             className="bg-stone-800 p-2 rounded-xl"
             onClick={() => setNameFilter(topTrendingColors.slice(0, 10).join(', '))}
           >colors</button>
-          <button 
-            className="bg-stone-800 p-2 rounded-xl"
-            onClick={() => setNameFilter('')}
-          >clear search</button>
         </div>
       </div>
 
