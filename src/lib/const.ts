@@ -77,6 +77,7 @@ const ColorList = [
   'silver',
   'cyan',
   'magenta',
+  'violet',
 ];
 
 
