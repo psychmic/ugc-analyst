@@ -108,19 +108,19 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
           >clear</button>
         </div>
         <div className="flex gap-2 items-center">
-          <p>Search for trending:</p>
+        <p>Quick search:</p>
           <button 
             className="bg-stone-800 p-2 rounded-xl"
             onClick={() => setNameFilter(topTrendingTerms.slice(0, 10).join(', '))}
-          >terms</button>
+          >trending terms</button>
           <button 
             className="bg-stone-800 p-2 rounded-xl"
             onClick={() => setNameFilter(topTrendingColors.slice(0, 10).join(', '))}
-          >colors</button>
+          >trending colors</button>
           <button 
             className="bg-stone-800 p-2 rounded-xl"
             onClick={() => setNameFilter(topTrendingTermsExcludeColors.slice(0, 10).join(', '))}
-          >terms (exclude colors)</button>
+          >trending terms (exclude colors)</button>
         </div>
       </div>
 
