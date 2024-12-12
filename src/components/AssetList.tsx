@@ -1,11 +1,15 @@
 'use client'
 
 import { useState, useMemo } from "react";
-import { RankingType } from "@/lib/const";
+import { ColorList, RankingType } from "@/lib/const";
 import TermChart from "./TermChart";
 import AssetCard from "./AssetCard";
 
 const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
+  const [nameFilter, setNameFilter] = useState('');
+  const [sortValue, setSortValue] = useState("rank");
+  const [includeGear, setIncludeGear] = useState(false);
+
   const ranking = rankingsList[rankingsList.length-1];
   const currentAssets = ranking.assets;
   const prevAssets = rankingsList[rankingsList.length-2].assets;
@@ -35,10 +39,10 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
       .sort((a, b) => b.count - a.count)
       .map(obj => obj.word)
   }, [currentAssets, prevAssetsMap]);
-  
-  const [nameFilter, setNameFilter] = useState(() => topTrendingTerms.slice(0, 10).join(', '));
-  const [sortValue, setSortValue] = useState("rank");
-  const [includeGear, setIncludeGear] = useState(false);
+
+  const topTrendingColors = useMemo(() => {
+    return topTrendingTerms.filter(term => ColorList.includes(term))
+  }, [topTrendingTerms]);
 
   const searchTerms = useMemo(() => 
     nameFilter.split(',').map(term => term.trim().toLowerCase()).filter(Boolean),
@@ -83,15 +87,32 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
 
   return (
     <div className='flex flex-col gap-4 p-2'>
-      <input 
-        id="search"
-        name="search"
-        type="text"
-        value={nameFilter}
-        onChange={(e) => setNameFilter(e.target.value)}
-        placeholder="Search"
-        className="bg-stone-800 p-2 px-2 rounded-xl w-full"
-      />
+      <div className="flex flex-col gap-2">
+        <input 
+          id="search"
+          name="search"
+          type="text"
+          value={nameFilter}
+          onChange={(e) => setNameFilter(e.target.value)}
+          placeholder="Search"
+          className="bg-stone-800 p-2 px-2 rounded-xl w-full"
+        />
+        <div className="flex gap-2 items-center">
+          <p>Search for trending:</p>
+          <button 
+            className="bg-stone-800 p-2 rounded-xl"
+            onClick={() => setNameFilter(topTrendingTerms.slice(0, 10).join(', '))}
+          >terms</button>
+          <button 
+            className="bg-stone-800 p-2 rounded-xl"
+            onClick={() => setNameFilter(topTrendingColors.slice(0, 10).join(', '))}
+          >colors</button>
+          <button 
+            className="bg-stone-800 p-2 rounded-xl"
+            onClick={() => setNameFilter('')}
+          >clear search</button>
+        </div>
+      </div>
 
       <TermChart data={termChartData}/>
       <hr/>

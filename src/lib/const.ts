@@ -54,6 +54,31 @@ enum AssetTypeEnum {
   EmoteAnimation = 61,
 }
 
+const ColorList = [
+  'black',
+  'white',
+  'grey',
+  'gray',
+  'red',
+  'maroon',
+  'yellow',
+  'olive',
+  'lime',
+  'green',
+  'aqua',
+  'teal',
+  'blue',
+  'navy',
+  'purple',
+  'orange',
+  'brown',
+  'pink',
+  'gold',
+  'silver',
+  'cyan',
+  'magenta',
+];
+
 
 export type { RankingType, AssetType }
-export { AssetTypeEnum }
+export { AssetTypeEnum, ColorList }
