@@ -44,6 +44,10 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     return topTrendingTerms.filter(term => ColorList.includes(term))
   }, [topTrendingTerms]);
 
+  const topTrendingTermsExcludeColors = useMemo(() => {
+    return topTrendingTerms.filter(term => !ColorList.includes(term))
+  }, [topTrendingTerms]);
+
   const searchTerms = useMemo(() => 
     nameFilter.split(',').map(term => term.trim().toLowerCase()).filter(Boolean),
     [nameFilter]
@@ -113,6 +117,10 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
             className="bg-stone-800 p-2 rounded-xl"
             onClick={() => setNameFilter(topTrendingColors.slice(0, 10).join(', '))}
           >colors</button>
+          <button 
+            className="bg-stone-800 p-2 rounded-xl"
+            onClick={() => setNameFilter(topTrendingTermsExcludeColors.slice(0, 10).join(', '))}
+          >terms (exclude colors)</button>
         </div>
       </div>
 
