@@ -15,6 +15,10 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const prevAssets = rankingsList[rankingsList.length-2].assets;
   const prevAssetsMap = useMemo(() => new Map(prevAssets.map(asset => [asset.id, asset])), [prevAssets]);
 
+  const dates = useMemo(() => {
+    return rankingsList.map(ranking => new Date(ranking.createdAt).toLocaleDateString());
+  }, [rankingsList]);
+
   const topTrendingTerms = useMemo(() => {
     return Object.entries(
       currentAssets
@@ -54,7 +58,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   );
 
   const termChartData = useMemo(() => {
-    const labels = rankingsList.map(ranking => new Date(ranking.createdAt).toLocaleDateString());
+    const labels = dates;
 
     const datasets = searchTerms.map((term, index) => ({
       label: term,
@@ -68,7 +72,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     }));
 
     return { labels, datasets };
-  }, [rankingsList, searchTerms]);
+  }, [rankingsList, searchTerms, dates]);
 
   const filteredAndSortedAssets = currentAssets
     .filter(asset => 
