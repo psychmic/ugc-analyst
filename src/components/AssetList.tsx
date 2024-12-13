@@ -13,7 +13,7 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const ranking = rankingsList[rankingsList.length-1];
   const currentAssets = ranking.assets;
   const prevAssets = rankingsList[rankingsList.length-2].assets;
-  const prevAssetsMap = new Map(prevAssets.map(asset => [asset.id, asset]));
+  const prevAssetsMap = useMemo(() => new Map(prevAssets.map(asset => [asset.id, asset])), [prevAssets]);
 
   const topTrendingTerms = useMemo(() => {
     return Object.entries(
