@@ -4,20 +4,30 @@ import { useState, useMemo } from "react";
 import { ColorList, RankingType } from "@/lib/const";
 import TermChart from "./TermChart";
 import AssetCard from "./AssetCard";
+import DateInput from "./DateInput";
 
 const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const [nameFilter, setNameFilter] = useState('');
   const [sortValue, setSortValue] = useState("rank");
   const [includeGear, setIncludeGear] = useState(false);
 
-  const ranking = rankingsList[rankingsList.length-1];
-  const currentAssets = ranking.assets;
-  const prevAssets = rankingsList[rankingsList.length-2].assets;
-  const prevAssetsMap = useMemo(() => new Map(prevAssets.map(asset => [asset.id, asset])), [prevAssets]);
-
   const dates = useMemo(() => {
     return rankingsList.map(ranking => new Date(ranking.createdAt).toLocaleDateString());
   }, [rankingsList]);
+
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date(dates[dates.length - 1]));
+
+  const ranking = useMemo(() => {
+    return rankingsList.find(ranking => 
+      new Date(ranking.createdAt).toLocaleDateString() === selectedDate?.toLocaleDateString()
+    ) || rankingsList[rankingsList.length - 1];
+  }, [rankingsList, selectedDate]);
+
+  const currentAssets = ranking.assets;
+  const prevAssetsMap = useMemo(() => {
+    const prevAssets = rankingsList[rankingsList.indexOf(ranking)-1]?.assets || [];
+    return new Map(prevAssets.map(asset => [asset.id, asset]))
+  }, [ranking, rankingsList]);
 
   const topTrendingTerms = useMemo(() => {
     return Object.entries(
@@ -132,7 +142,12 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
       <hr/>
 
       <div className='flex flex-wrap items-center gap-4'>
-        <p className="bg-stone-800 p-2 rounded-xl cursor-not-allowed">{new Date(ranking.createdAt).toLocaleDateString()}</p>
+        
+        <DateInput 
+          dates={dates} 
+          selectedDate={selectedDate} 
+          onDateChange={setSelectedDate} 
+        />
 
         <div className="flex items-center gap-1">
           <label htmlFor="sort">Sorting by </label>
