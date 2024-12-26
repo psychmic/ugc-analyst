@@ -8,8 +8,8 @@ interface RankingType {
       id: number,
       assetType: number,
       name: string,
-      description: string,
-      price: number,
+      description?: string,
+      price?: number,
       favoriteCount: number,
       creatorTargetId: number,
       creatorType: string,
@@ -42,7 +42,6 @@ const assetSchema = new mongoose.Schema({
   },
   price: {
     type: Number,
-    required: true,
   },
   favoriteCount: {
     type: Number,
