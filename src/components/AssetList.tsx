@@ -76,20 +76,35 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     return topTrendingTerms.filter(term => !ColorList.includes(term))
   }, [topTrendingTerms]);
 
-  const searchTerms = useMemo(() => 
-    nameFilter.split(',').map(term => term.trim().toLowerCase()).filter(Boolean),
-    [nameFilter]
-  );
+  const searchTerms = useMemo(() => {
+    const includeTerms: string[] = [];
+    const excludeTerms: string[] = [];
+  
+    nameFilter.split(',')
+      .map(term => term.trim().toLowerCase())
+      .forEach(term => {
+        if (term.startsWith('-')) {
+          excludeTerms.push(term.slice(1));
+        } else {
+          includeTerms.push(term);
+        }
+      });
+  
+    return { includeTerms, excludeTerms };
+  }, [nameFilter]);
 
   const termChartData = useMemo(() => {
     const labels = dates;
 
-    const datasets = searchTerms.map(term => ({
+    const datasets = searchTerms.includeTerms.map(term => ({
       label: term,
       data: rankingsList.map(ranking => 
-        ranking.assets.filter(asset => 
-          asset.name.toLowerCase().includes(term)
-        ).length
+        ranking.assets.filter(asset => {
+          const assetName = asset.name.toLowerCase();
+          const includesTerm = assetName.includes(term);
+          const excludesTerms = !searchTerms.excludeTerms.some(excludeTerm => assetName.includes(excludeTerm));
+          return includesTerm && excludesTerms;
+        }).length
       ),
       borderColor: stringToHSL(term),
       backgroundColor: stringToHSL(term),
@@ -99,22 +114,23 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   }, [rankingsList, searchTerms, dates]);
 
   const filteredAndSortedAssets = currentAssets
-    .filter(asset => 
-      searchTerms.length > 0 ? 
-        searchTerms.some(term => asset.name.toLowerCase().includes(term)) && (includeGear || asset.assetType !== 19) 
-      :
-        asset.name.toLowerCase().includes(nameFilter.trim().toLowerCase()) &&(includeGear || asset.assetType !== 19)
-    )
-    .sort((a, b) => {
-      const prevA = prevAssetsMap.get(a.id);
-      const prevB = prevAssetsMap.get(b.id);
-      const diffA = prevA 
-      ? prevA.rank - a.rank : 1001 - a.rank;
-      const diffB = prevB 
-      ? prevB.rank - b.rank : 1001 - b.rank;
-  
-      if (sortValue === "trending") return diffB - diffA;
-      return 0;
+  .filter(asset => {
+    const assetName = asset.name.toLowerCase();
+    const { includeTerms, excludeTerms } = searchTerms;
+
+    const matchesInclude = includeTerms.length === 0 || includeTerms.some(term => assetName.includes(term));
+    const matchesExclude = excludeTerms.every(term => !assetName.includes(term));
+
+    return matchesInclude && matchesExclude && (includeGear || asset.assetType !== 19);
+  })
+  .sort((a, b) => {
+    const prevA = prevAssetsMap.get(a.id);
+    const prevB = prevAssetsMap.get(b.id);
+    const diffA = prevA ? prevA.rank - a.rank : 1001 - a.rank;
+    const diffB = prevB ? prevB.rank - b.rank : 1001 - b.rank;
+
+    if (sortValue === "trending") return diffB - diffA;
+    return 0;
   });
 
   return (
