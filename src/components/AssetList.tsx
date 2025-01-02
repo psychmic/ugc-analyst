@@ -96,19 +96,21 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const termChartData = useMemo(() => {
     const labels = dates;
 
-    const datasets = searchTerms.includeTerms.map(term => ({
-      label: term,
-      data: rankingsList.map(ranking => 
-        ranking.assets.filter(asset => {
-          const assetName = asset.name.toLowerCase();
-          const includesTerm = assetName.includes(term);
-          const excludesTerms = !searchTerms.excludeTerms.some(excludeTerm => assetName.includes(excludeTerm));
-          return includesTerm && excludesTerms;
-        }).length
-      ),
-      borderColor: stringToHSL(term),
-      backgroundColor: stringToHSL(term),
-    }));
+    const datasets = searchTerms.includeTerms
+      .filter(term => term.trim() !== "")
+      .map(term => ({
+        label: term,
+        data: rankingsList.map(ranking => 
+          ranking.assets.filter(asset => {
+            const assetName = asset.name.toLowerCase();
+            const includesTerm = assetName.includes(term);
+            const excludesTerms = !searchTerms.excludeTerms.some(excludeTerm => assetName.includes(excludeTerm));
+            return includesTerm && excludesTerms;
+          }).length
+        ),
+        borderColor: stringToHSL(term),
+        backgroundColor: stringToHSL(term),
+      }));
 
     return { labels, datasets };
   }, [rankingsList, searchTerms, dates]);
