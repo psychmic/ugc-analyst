@@ -6,6 +6,20 @@ import TermChart from "./TermChart";
 import AssetCard from "./AssetCard";
 import DateInput from "./DateInput";
 
+function stringToHSL(input: string) {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+      hash = input.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const hue = Math.abs((hash + input.length * 31) % 360);
+  const saturation = 70;
+  const lightness = 50;
+  const alpha = 0.9;
+
+  return `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+}
+
 const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const [nameFilter, setNameFilter] = useState('');
   const [sortValue, setSortValue] = useState("rank");
@@ -70,15 +84,15 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const termChartData = useMemo(() => {
     const labels = dates;
 
-    const datasets = searchTerms.map((term, index) => ({
+    const datasets = searchTerms.map(term => ({
       label: term,
       data: rankingsList.map(ranking => 
         ranking.assets.filter(asset => 
           asset.name.toLowerCase().includes(term)
         ).length
       ),
-      borderColor: `hsla(${(index * 60) % 360}, 70%, 50%, 0.9)`,
-      backgroundColor: `hsla(${(index * 60) % 360}, 70%, 50%, 0.9)`,
+      borderColor: stringToHSL(term),
+      backgroundColor: stringToHSL(term),
     }));
 
     return { labels, datasets };
