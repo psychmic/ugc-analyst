@@ -120,7 +120,8 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
     const assetName = asset.name.toLowerCase();
     const { includeTerms, excludeTerms } = searchTerms;
 
-    const matchesInclude = includeTerms.length === 0 || includeTerms.some(term => assetName.includes(term));
+    const filteredIncludeTerms = includeTerms.filter(term => term.trim() !== "");
+    const matchesInclude = filteredIncludeTerms.length === 0 || filteredIncludeTerms.some(term => assetName.includes(term));
     const matchesExclude = excludeTerms.every(term => !assetName.includes(term));
 
     return matchesInclude && matchesExclude && (includeGear || asset.assetType !== 19);
