@@ -103,8 +103,9 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
         data: rankingsList.map(ranking => 
           ranking.assets.filter(asset => {
             const assetName = asset.name.toLowerCase();
-            const includesTerm = assetName.includes(term);
-            const excludesTerms = !searchTerms.excludeTerms.some(excludeTerm => assetName.includes(excludeTerm));
+            const assetCreator = asset.creatorTargetId+"";
+            const includesTerm = assetName.includes(term) || assetCreator === term;
+            const excludesTerms = !searchTerms.excludeTerms.some(excludeTerm => assetName.includes(excludeTerm) && assetCreator !== excludeTerm);
             return includesTerm && excludesTerms;
           }).length
         ),
@@ -118,11 +119,12 @@ const AssetList = ({ rankingsList }: { rankingsList: RankingType[] }) => {
   const filteredAndSortedAssets = currentAssets
   .filter(asset => {
     const assetName = asset.name.toLowerCase();
+    const assetCreator = asset.creatorTargetId+"";
     const { includeTerms, excludeTerms } = searchTerms;
 
     const filteredIncludeTerms = includeTerms.filter(term => term.trim() !== "");
-    const matchesInclude = filteredIncludeTerms.length === 0 || filteredIncludeTerms.some(term => assetName.includes(term));
-    const matchesExclude = excludeTerms.every(term => !assetName.includes(term));
+    const matchesInclude = filteredIncludeTerms.length === 0 || filteredIncludeTerms.some(term => assetName.includes(term) || assetCreator === term);
+    const matchesExclude = excludeTerms.every(term => !assetName.includes(term) && assetCreator !== term);
 
     return matchesInclude && matchesExclude && (includeGear || asset.assetType !== 19);
   })
