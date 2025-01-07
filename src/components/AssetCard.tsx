@@ -23,6 +23,7 @@ const AssetCard = ({ asset, prevAsset }: { asset: AssetType, prevAsset: AssetTyp
           <div>#{asset.rank} - <a target="_blank" href={`https://www.roblox.com/catalog/${asset.id}`} className="text-blue-500 hover:text-blue-700">{asset.name}</a></div>
           <div className="text-stone-400 font-bold">♥{numberWithCommas(asset.favoriteCount)}</div>
           <div className="text-stone-400">{AssetTypeEnum[asset.assetType] as keyof typeof AssetTypeEnum}</div>
+          <div className="text-stone-400">Creator ID: <span className="font-bold">{asset.creatorTargetId}</span></div>
         </div>
         <div className="text-2xl">{movement}</div>
       </div>
