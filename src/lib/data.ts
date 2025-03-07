@@ -3,14 +3,32 @@ import { Ranking } from "./models";
 import { connectToDb } from "./utils";
 import { connection } from "next/server";
 
-export const getRankings = async () => {
+export const getRankings = async (limit: number = 20) => {
   'use server'
   try {
     connectToDb();
     await connection();
-    let rankings = await Ranking.find();
-    rankings = JSON.parse(JSON.stringify(rankings));
-    return rankings as RankingType[];
+
+    const allRankings: RankingType[] = [];
+    let page = 0;
+    let hasMore = true;
+
+    while (hasMore) {
+      let currentRankings = await Ranking.find()
+        .skip((page * limit))
+        .limit(limit)
+      currentRankings = JSON.parse(JSON.stringify(currentRankings));
+      console.log(`Fetched ${allRankings.length + currentRankings.length} documents`);
+
+      if (currentRankings.length > 0) {
+        allRankings.push(...currentRankings);
+        page++;
+      } else {
+        hasMore = false;
+      }
+    }
+
+    return allRankings;
   } catch (error) {
     console.log(error);
     throw new Error("Failed to fetch rankings");
