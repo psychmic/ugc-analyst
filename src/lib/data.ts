@@ -1,34 +1,24 @@
+'use server'
+
 import { RankingType } from "./const";
 import { Ranking } from "./models";
 import { connectToDb } from "./utils";
 import { connection } from "next/server";
 
-export const getRankings = async (limit: number = 20) => {
-  'use server'
+export const getRankings = async (page: number = 0, limit: number = 20) => {
   try {
     connectToDb();
     await connection();
 
-    const allRankings: RankingType[] = [];
-    let page = 0;
-    let hasMore = true;
+    const [currentRankings, totalRecords] = await Promise.all([
+      Ranking.find().skip(page * limit).limit(limit),
+      Ranking.countDocuments(),
+    ]);
 
-    while (hasMore) {
-      let currentRankings = await Ranking.find()
-        .skip((page * limit))
-        .limit(limit)
-      currentRankings = JSON.parse(JSON.stringify(currentRankings));
-      console.log(`Fetched ${allRankings.length + currentRankings.length} documents`);
-
-      if (currentRankings.length > 0) {
-        allRankings.push(...currentRankings);
-        page++;
-      } else {
-        hasMore = false;
-      }
-    }
-
-    return allRankings;
+    return {
+      rankings: JSON.parse(JSON.stringify(currentRankings)) as RankingType[],
+      totalRecords,
+    };
   } catch (error) {
     console.log(error);
     throw new Error("Failed to fetch rankings");
@@ -36,7 +26,6 @@ export const getRankings = async (limit: number = 20) => {
 }
 
 export const getRanking = async (date: Date) => {
-  'use server'
   try {
     connectToDb();
     await connection();
